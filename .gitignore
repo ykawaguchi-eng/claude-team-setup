@@ -1,0 +1,14 @@
+# Windows / OS noise
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Test outputs from setup.ps1 dry run
+test-output/
