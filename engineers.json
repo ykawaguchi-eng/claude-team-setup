@@ -1,0 +1,72 @@
+{
+  "version": "1.0",
+  "marketplaces": [
+    {
+      "id": "claude-plugins-official",
+      "addCommand": null,
+      "note": "Claude Code 標準のため追加コマンド不要"
+    },
+    {
+      "id": "knowledge-work-plugins",
+      "addCommand": "/plugin marketplace add anthropics/knowledge-work-plugins",
+      "note": "marketing / data エンジニアで使用"
+    }
+  ],
+  "engineers": [
+    {
+      "name": "claude-frontend",
+      "role": "フロントエンド開発担当",
+      "purpose": "UI試作・実装・ブラウザ動作確認・外部サービス連携",
+      "plugins": [
+        { "id": "frontend-design",  "marketplace": "claude-plugins-official" },
+        { "id": "context7",         "marketplace": "claude-plugins-official" },
+        { "id": "playwright",       "marketplace": "claude-plugins-official" },
+        { "id": "vercel",           "marketplace": "claude-plugins-official" },
+        { "id": "chrome-devtools",  "marketplace": "claude-plugins-official" }
+      ]
+    },
+    {
+      "name": "claude-fullstack",
+      "role": "フルスタック開発担当",
+      "purpose": "サーバ・DB・フロントを横断する設計と実装",
+      "plugins": [
+        { "id": "superpowers",        "marketplace": "claude-plugins-official" },
+        { "id": "claude-code-setup",  "marketplace": "claude-plugins-official" },
+        { "id": "context7",           "marketplace": "claude-plugins-official" },
+        { "id": "github",             "marketplace": "claude-plugins-official" },
+        { "id": "supabase",           "marketplace": "claude-plugins-official" },
+        { "id": "frontend-design",    "marketplace": "claude-plugins-official" }
+      ]
+    },
+    {
+      "name": "claude-security",
+      "role": "セキュリティ・コードレビュー担当",
+      "purpose": "公開前のチェック・脆弱性レビュー・コミット前監査",
+      "plugins": [
+        { "id": "code-review",        "marketplace": "claude-plugins-official" },
+        { "id": "security-guidance",  "marketplace": "claude-plugins-official" },
+        { "id": "context7",           "marketplace": "claude-plugins-official" },
+        { "id": "github",             "marketplace": "claude-plugins-official" }
+      ]
+    },
+    {
+      "name": "claude-marketing",
+      "role": "マーケティング・営業支援担当",
+      "purpose": "営業文面・キャンペーン企画・取引先リサーチ",
+      "plugins": [
+        { "id": "brand-voice",   "marketplace": "knowledge-work-plugins" },
+        { "id": "marketing",     "marketplace": "knowledge-work-plugins" },
+        { "id": "sales",         "marketplace": "knowledge-work-plugins" },
+        { "id": "productivity",  "marketplace": "knowledge-work-plugins" }
+      ]
+    },
+    {
+      "name": "claude-data",
+      "role": "データ分析担当",
+      "purpose": "数値の見える化・CVR/CPA 分析・取引先リスト評価",
+      "plugins": [
+        { "id": "data",  "marketplace": "knowledge-work-plugins" }
+      ]
+    }
+  ]
+}
