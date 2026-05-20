@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code 5人のエンジニア導入ガイド</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F9F5EE;
+    --bg-soft: #F2EDE2;
+    --bg-card: #FFFFFF;
+    --ink: #1F2233;
+    --ink-soft: #4A4D5C;
+    --ink-muted: #8E8B82;
+    --accent: #B8513A;
+    --accent-soft: #E8D4CC;
+    --accent-dark: #8B3D2C;
+    --rule: #D4CBB8;
+    --code-bg: #2A2E3F;
+    --code-text: #E8E4D8;
+    --success: #5C7A4E;
+    --warn: #B8843A;
+    --serif: 'Shippori Mincho B1', 'Noto Serif JP', serif;
+    --sans: 'Noto Sans JP', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.85;
+    font-size: 16px;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* レイアウト */
+  .container { max-width: 780px; margin: 0 auto; padding: 0 32px; }
+  .container-wide { max-width: 980px; margin: 0 auto; padding: 0 32px; }
+
+  /* タイポグラフィ基礎 */
+  h1, h2, h3, h4 { font-family: var(--serif); font-weight: 700; letter-spacing: 0.01em; }
+  p { margin-bottom: 1.4em; }
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: normal; color: var(--accent-dark); font-weight: 500; }
+
+  /* ヒーロー */
+  .hero {
+    background: var(--bg);
+    padding: 100px 0 80px;
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 60px;
+    right: -40px;
+    width: 220px;
+    height: 220px;
+    background: var(--accent-soft);
+    border-radius: 50%;
+    opacity: 0.5;
+    z-index: 0;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-label {
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 28px;
+    text-transform: uppercase;
+  }
+  .hero-title {
+    font-size: 52px;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 32px;
+    letter-spacing: 0.02em;
+  }
+  .hero-title small {
+    display: block;
+    font-size: 22px;
+    color: var(--ink-soft);
+    margin-top: 16px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+  .hero-lead {
+    font-size: 17px;
+    color: var(--ink-soft);
+    max-width: 580px;
+    line-height: 2.0;
+    margin-bottom: 36px;
+  }
+
+  /* ヒーロー CTA（ダウンロードボタン） */
+  .hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 40px;
+  }
+  .btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    background: var(--accent);
+    color: var(--bg);
+    padding: 18px 30px 18px 26px;
+    text-decoration: none;
+    border-radius: 3px;
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 16px;
+    border-bottom: 3px solid var(--accent-dark);
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 2px 0 rgba(31, 34, 51, 0.04);
+    line-height: 1.4;
+  }
+  .btn-download:hover {
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(184, 81, 58, 0.25);
+  }
+  .btn-download:active { transform: translateY(0); }
+  .btn-download-icon {
+    font-family: var(--serif);
+    font-size: 24px;
+    line-height: 1;
+    font-weight: 700;
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--bg);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .btn-download-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .btn-download-text strong { color: var(--bg); font-weight: 700; font-size: 16px; }
+  .btn-download-text span {
+    font-family: var(--mono);
+    font-size: 11px;
+    opacity: 0.85;
+    letter-spacing: 0.05em;
+    font-weight: 400;
+  }
+  .hero-actions-note {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin: 0;
+    line-height: 1.7;
+  }
+  .hero-actions-note .inline-code { font-size: 0.85em; }
+
+  .hero-meta {
+    display: flex;
+    gap: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+  .hero-meta div { display: flex; flex-direction: column; gap: 4px; }
+  .hero-meta div strong { color: var(--ink); font-size: 15px; font-weight: 500; }
+
+  /* セクション基礎 */
+  section { padding: 80px 0; }
+  section + section { border-top: 1px solid var(--rule); }
+  .section-num {
+    display: inline-block;
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+  .section-title {
+    font-size: 36px;
+    line-height: 1.4;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+  .section-lead {
+    font-size: 17px;
+    color: var(--ink-soft);
+    line-height: 1.95;
+    margin-bottom: 48px;
+    max-width: 680px;
+  }
+
+  /* 目次 */
+  .toc {
+    background: var(--bg-soft);
+    padding: 36px 40px;
+    border-left: 3px solid var(--accent);
+    margin: 0 auto;
+    max-width: 720px;
+  }
+  .toc-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    margin-bottom: 20px;
+    color: var(--ink);
+  }
+  .toc ol { list-style: none; counter-reset: toc; }
+  .toc li {
+    counter-increment: toc;
+    padding: 8px 0;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .toc li:last-child { border-bottom: none; }
+  .toc li::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: var(--serif);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 14px;
+    min-width: 30px;
+  }
+  .toc a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    flex: 1;
+    transition: color 0.2s;
+  }
+  .toc a:hover { color: var(--accent); }
+  .toc-meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-left: auto;
+  }
+
+  /* 進捗バー（セットアップ手順の上部） */
+  .progress-summary {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 28px;
+    background: var(--bg-soft);
+    border-left: 3px solid var(--accent);
+    margin-bottom: 56px;
+    border-radius: 0 3px 3px 0;
+  }
+  .progress-summary-label {
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .progress-summary-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-summary-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .progress-summary-count {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+    letter-spacing: 0.05em;
+  }
+  .progress-summary-count strong { color: var(--accent); font-size: 15px; font-weight: 700; }
+  .progress-summary-reset {
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--ink-muted);
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 6px 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .progress-summary-reset:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* カード */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+  }
+  .card-soft { background: var(--bg-soft); border: none; }
+
+  /* チェックリスト */
+  .checklist { list-style: none; margin: 24px 0; }
+  .checklist li {
+    padding: 14px 0;
+    padding-left: 36px;
+    position: relative;
+    border-bottom: 1px solid var(--rule);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 22px;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--accent);
+    border-radius: 2px;
+  }
+  .checklist li strong {
+    display: block;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .checklist li small {
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+
+  /* ステップ */
+  .step {
+    margin-bottom: 56px;
+    position: relative;
+    padding-left: 80px;
+    transition: opacity 0.3s ease;
+  }
+  .step-number {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: var(--serif);
+    font-size: 48px;
+    color: var(--accent);
+    line-height: 1;
+    font-weight: 800;
+    transition: color 0.3s ease, opacity 0.3s ease;
+  }
+  .step-number small {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    font-weight: 500;
+    font-family: var(--sans);
+  }
+  .step-title {
+    font-size: 24px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    color: var(--ink);
+    transition: color 0.3s ease;
+  }
+  .step-body { font-size: 16px; color: var(--ink-soft); }
+  .step-body p { margin-bottom: 1em; }
+
+  /* STEP完了状態 */
+  .step.completed .step-number { color: var(--success); opacity: 0.75; }
+  .step.completed .step-title { color: var(--ink-muted); }
+  .step-done-badge {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 8px;
+    background: var(--success);
+    color: white;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    padding: 4px 12px;
+    border-radius: 2px;
+    font-family: var(--sans);
+    font-weight: 500;
+  }
+  .step.completed .step-done-badge { display: inline-block; }
+
+  /* STEP完了チェック（本文末尾） */
+  .step-check {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 32px;
+    padding: 18px 22px;
+    background: var(--bg-soft);
+    border: 1px dashed var(--rule);
+    border-radius: 3px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s, border-color 0.15s;
+    font-family: var(--sans);
+  }
+  .step-check:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    border-style: solid;
+  }
+  .step-check input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--accent);
+    border-radius: 3px;
+    cursor: pointer;
+    background: var(--bg-card);
+    display: inline-block;
+    position: relative;
+    flex-shrink: 0;
+    margin: 0;
+    transition: background 0.15s;
+  }
+  .step-check input:checked {
+    background: var(--accent);
+  }
+  .step-check input:checked::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 1px;
+    width: 7px;
+    height: 13px;
+    border: solid white;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+  .step-check-label {
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  .step-check-label small {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 400;
+    margin-top: 2px;
+    letter-spacing: 0.05em;
+  }
+  .step.completed .step-check {
+    background: rgba(92, 122, 78, 0.08);
+    border-color: var(--success);
+    border-style: solid;
+  }
+  .step.completed .step-check input {
+    background: var(--success);
+    border-color: var(--success);
+  }
+  .step.completed .step-check-label { color: var(--success); }
+
+  /* コードブロック */
+  .code-block {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 32px 24px 20px;
+    margin: 20px 0;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: auto;
+    position: relative;
+    border-left: 3px solid var(--accent);
+  }
+  .code-block::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    background: var(--code-bg);
+    color: var(--ink-muted);
+    padding: 0 10px;
+    font-size: 11px;
+    font-family: var(--sans);
+    letter-spacing: 0.15em;
+    font-weight: 500;
+  }
+  .code-block code { font-family: var(--mono); }
+
+  /* コピーボタン */
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(232, 228, 216, 0.06);
+    border: 1px solid rgba(232, 228, 216, 0.22);
+    color: var(--code-text);
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    padding: 6px 14px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    font-weight: 500;
+    z-index: 2;
+  }
+  .copy-btn:hover {
+    background: rgba(232, 228, 216, 0.14);
+    border-color: rgba(232, 228, 216, 0.5);
+  }
+  .copy-btn.copied {
+    background: var(--success);
+    color: white;
+    border-color: var(--success);
+  }
+
+  .inline-code {
+    background: var(--bg-soft);
+    color: var(--accent-dark);
+    font-family: var(--mono);
+    font-size: 0.9em;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+
+  /* 期待される表示 */
+  .expected {
+    background: var(--bg-soft);
+    border-left: 3px solid var(--success);
+    padding: 18px 24px;
+    margin: 20px 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .expected-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--success);
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+    font-family: var(--sans);
+  }
+
+  /* 注意 */
+  .notice {
+    background: #FCF6E8;
+    border-left: 3px solid var(--warn);
+    padding: 18px 24px;
+    margin: 20px 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .notice-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--warn);
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  /* エンジニアカード */
+  .engineer-grid {
+    display: grid;
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .engineer-card {
+    background: var(--bg-card);
+    border: 1px solid var(--rule);
+    padding: 32px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .engineer-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--accent);
+  }
+  .engineer-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .engineer-name {
+    font-family: var(--mono);
+    font-size: 20px;
+    color: var(--accent-dark);
+    font-weight: 500;
+  }
+  .engineer-role {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .engineer-tag {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--ink-muted);
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    margin-left: auto;
+  }
+  .engineer-personality {
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    line-height: 1.9;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .engineer-section {
+    margin-bottom: 16px;
+  }
+  .engineer-section:last-child { margin-bottom: 0; }
+  .engineer-section-title {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .engineer-section-body {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.8;
+  }
+  .engineer-example {
+    background: var(--bg-soft);
+    padding: 14px 18px;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-soft);
+    border-radius: 3px;
+  }
+  .engineer-example::before {
+    content: '> ';
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* シナリオ */
+  .scenario {
+    background: var(--bg-card);
+    border: 1px solid var(--rule);
+    padding: 36px 40px;
+    margin-bottom: 32px;
+  }
+  .scenario-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .scenario-title {
+    font-family: var(--serif);
+    font-size: 24px;
+    color: var(--ink);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .scenario-context {
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+    line-height: 1.95;
+  }
+  .scenario-flow { display: flex; flex-direction: column; gap: 20px; }
+  .scenario-step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .scenario-step-num {
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--accent);
+    font-weight: 700;
+    line-height: 1;
+    padding-top: 4px;
+    min-width: 32px;
+  }
+  .scenario-step-body { flex: 1; }
+  .scenario-step-who {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent-dark);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .scenario-step-what {
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.85;
+  }
+
+  /* FAQ */
+  .faq-item {
+    border-bottom: 1px solid var(--rule);
+    padding: 24px 0;
+  }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-q {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--ink);
+    margin-bottom: 12px;
+    line-height: 1.6;
+    padding-left: 36px;
+    position: relative;
+  }
+  .faq-q::before {
+    content: 'Q';
+    position: absolute;
+    left: 0;
+    top: -2px;
+    font-family: var(--serif);
+    font-size: 24px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .faq-a {
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.95;
+    padding-left: 36px;
+    position: relative;
+  }
+  .faq-a::before {
+    content: 'A';
+    position: absolute;
+    left: 0;
+    top: -2px;
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+  .faq-a p { margin-bottom: 0.8em; }
+  .faq-a p:last-child { margin-bottom: 0; }
+
+  /* 締めくくり */
+  .closing {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 100px 0 80px;
+    text-align: center;
+    border-top: none;
+  }
+  .closing-mark {
+    font-family: var(--serif);
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    color: var(--accent-soft);
+    margin-bottom: 24px;
+  }
+  .closing-title {
+    font-family: var(--serif);
+    font-size: 36px;
+    line-height: 1.5;
+    margin-bottom: 32px;
+    color: var(--bg);
+  }
+  .closing-body {
+    font-size: 16px;
+    color: var(--bg-soft);
+    max-width: 560px;
+    margin: 0 auto 40px;
+    line-height: 2.1;
+  }
+  .closing-meta {
+    font-size: 13px;
+    color: var(--ink-muted);
+    padding-top: 32px;
+    border-top: 1px solid #3A3D4E;
+    max-width: 400px;
+    margin: 40px auto 0;
+  }
+
+  /* 次のステップ */
+  .next-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .next-card {
+    background: var(--bg-card);
+    border: 1px solid var(--rule);
+    padding: 28px 32px;
+  }
+  .next-card-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .next-card-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--ink);
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+  .next-card-body {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.85;
+  }
+
+  /* 表 */
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 14px;
+  }
+  .info-table th, .info-table td {
+    text-align: left;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .info-table th {
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    font-weight: 600;
+    background: var(--bg-soft);
+  }
+  .info-table td { color: var(--ink-soft); }
+  .info-table tr:last-child td { border-bottom: none; }
+  .info-table code {
+    font-family: var(--mono);
+    background: var(--bg-soft);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.9em;
+    color: var(--accent-dark);
+  }
+
+  /* 完了オーバーレイ */
+  .completion-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 34, 51, 0.88);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 24px;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    animation: overlay-fade-in 0.4s ease;
+  }
+  .completion-overlay.show { display: flex; }
+  .completion-card {
+    background: var(--bg);
+    padding: 64px 64px 48px;
+    border-radius: 4px;
+    max-width: 540px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    border-top: 4px solid var(--accent);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: card-slide-up 0.5s ease;
+  }
+  .completion-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 76px;
+    height: 76px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 4px solid var(--bg);
+  }
+  .completion-card::after {
+    content: '';
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 14px;
+    height: 26px;
+    border: solid var(--bg);
+    border-width: 0 4px 4px 0;
+    z-index: 2;
+  }
+  .completion-mark {
+    font-family: var(--serif);
+    font-size: 13px;
+    letter-spacing: 0.35em;
+    color: var(--accent);
+    margin-bottom: 20px;
+    margin-top: 12px;
+  }
+  .completion-title {
+    font-family: var(--serif);
+    font-size: 30px;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+  .completion-body {
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 2;
+    margin-bottom: 36px;
+  }
+  .completion-close {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 14px 36px;
+    font-family: var(--sans);
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    border-radius: 3px;
+    font-weight: 500;
+    transition: background 0.15s, transform 0.15s;
+    border-bottom: 3px solid var(--accent-dark);
+  }
+  .completion-close:hover {
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+  }
+  @keyframes overlay-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes card-slide-up {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* レスポンシブ */
+  @media (max-width: 700px) {
+    .hero { padding: 70px 0 60px; }
+    .hero-title { font-size: 36px; }
+    .hero-title small { font-size: 18px; }
+    section { padding: 60px 0; }
+    .section-title { font-size: 28px; }
+    .step { padding-left: 0; }
+    .step-number { position: relative; font-size: 36px; margin-bottom: 16px; display: block; }
+    .step-done-badge { position: static; display: none; margin-bottom: 12px; }
+    .step.completed .step-done-badge { display: inline-block; }
+    .next-grid { grid-template-columns: 1fr; }
+    .hero-meta { flex-direction: column; gap: 16px; }
+    .scenario { padding: 28px 24px; }
+    .engineer-card { padding: 24px 24px; }
+    .engineer-tag { margin-left: 0; }
+
+    .btn-download { padding: 16px 22px; font-size: 15px; gap: 14px; }
+    .btn-download-text strong { font-size: 15px; }
+    .progress-summary {
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 20px;
+    }
+    .progress-summary-bar { width: 100%; order: 3; flex: 1 1 100%; }
+    .progress-summary-reset { font-size: 10px; padding: 5px 10px; }
+    .completion-card { padding: 56px 28px 36px; }
+    .completion-title { font-size: 24px; }
+    .copy-btn { font-size: 10px; padding: 5px 10px; letter-spacing: 0.08em; }
+    .step-check { padding: 14px 16px; gap: 12px; }
+  }
+
+  /* 印刷 */
+  @media print {
+    body { font-size: 11pt; }
+    .hero, section { page-break-inside: avoid; padding: 30pt 0; }
+    .step, .engineer-card, .scenario { page-break-inside: avoid; }
+    .code-block { background: #f0f0f0; color: #000; border: 1px solid #ccc; padding-top: 20px; }
+    .closing { background: white; color: var(--ink); }
+    .closing-title, .closing-body { color: var(--ink); }
+
+    /* 印刷時はインタラクティブUIを全て非表示 */
+    .hero-actions,
+    .copy-btn,
+    .step-check,
+    .step-done-badge,
+    .progress-summary,
+    .progress-summary-reset,
+    .completion-overlay { display: none !important; }
+
+    /* 完了状態の装飾は印刷では落とす */
+    .step.completed .step-title { color: var(--ink); }
+    .step.completed .step-number { color: var(--accent); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ヒーロー -->
+<header class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-label">Internal Setup Guide  /  v 1.0</div>
+      <h1 class="hero-title">
+        Claudeのチームを<br>あなたのPCに迎える。
+        <small>5人の専門エンジニアを連れてくる導入ガイド</small>
+      </h1>
+      <p class="hero-lead">
+        Claude Codeを「フロントエンド」「フルスタック」「セキュリティ」「マーケティング」「データ」の5つの専門分野に分けて、用途別に呼び分けられるようにします。<br>このガイドを順番にたどれば、誰でも自分のPCに同じ環境を再現できます。
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn-download"
+           href="https://github.com/ykawaguchi-eng/claude-team-setup/archive/refs/heads/main.zip"
+           download="claude-team-setup.zip"
+           rel="noopener">
+          <span class="btn-download-icon" aria-hidden="true">↓</span>
+          <span class="btn-download-text">
+            <strong>セットアップキットを ZIP でダウンロード</strong>
+            <span>claude-team-setup-main.zip（GitHubから）</span>
+          </span>
+        </a>
+        <p class="hero-actions-note">
+          Git をすでに使っている方は <span class="inline-code">git clone</span> でもOK（STEP 01参照）。
+        </p>
+      </div>
+
+      <div class="hero-meta">
+        <div>
+          <strong>所要時間</strong>
+          <span>約 45〜60 分</span>
+        </div>
+        <div>
+          <strong>必要なPC</strong>
+          <span>Windows 11</span>
+        </div>
+        <div>
+          <strong>難易度</strong>
+          <span>★★☆☆☆（コピペで完了）</span>
+        </div>
+        <div>
+          <strong>配布対象</strong>
+          <span>社内スタッフ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 目次 -->
+<section style="padding: 64px 0;">
+  <div class="container">
+    <div class="toc">
+      <div class="toc-title">このガイドの流れ</div>
+      <ol>
+        <li><a href="#about">このキットでできること</a><span class="toc-meta">5分で読める</span></li>
+        <li><a href="#prepare">はじめる前に確認すること</a><span class="toc-meta">5分で確認</span></li>
+        <li><a href="#setup">セットアップの5ステップ</a><span class="toc-meta">30〜40分で完了</span></li>
+        <li><a href="#team">5人のエンジニアの紹介</a><span class="toc-meta">読み物</span></li>
+        <li><a href="#usage">実際の使い方</a><span class="toc-meta">業務シーン別</span></li>
+        <li><a href="#troubleshooting">困ったときは</a><span class="toc-meta">FAQ</span></li>
+        <li><a href="#next">ここから先の歩き方</a><span class="toc-meta">応用</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- セクション1: できること -->
+<section id="about">
+  <div class="container">
+    <div class="section-num">01  /  まず全体像から</div>
+    <h2 class="section-title">このキットでできること</h2>
+    <p class="section-lead">
+      普段、Claude Codeを使うときに「あれもこれも一人にやらせている」状況になっていませんか。設計も、デザインも、セキュリティチェックも、営業メールの作成も、全部ひとつのClaudeに頼んでいる、という状態です。
+    </p>
+
+    <div class="card">
+      <p>
+        これは、レストランで言えば「<strong>ひとりの料理人にホールと厨房と仕入れと経理を全部やらせている</strong>」のと同じ状態です。できなくはないけれど、専門性が発揮できないし、混乱しやすい。
+      </p>
+      <p>
+        このキットは、そんな状態を整理して、<em>用途別に5人の専門エンジニアを用意する</em>ものです。それぞれが独立した環境で動き、専門のツール（プラグイン）を持っているので、必要なときに必要な専門家を呼び出して仕事を任せられます。
+      </p>
+      <p style="margin-bottom: 0;">
+        セットアップが終わると、PowerShell（Windowsの黒い画面）で <span class="inline-code">claude-frontend</span> や <span class="inline-code">claude-marketing</span> と打つだけで、それぞれの専門家が立ち上がります。
+      </p>
+    </div>
+
+    <h3 style="font-size: 22px; margin: 56px 0 20px; color: var(--ink);">セットアップが終わると、こんなことができます</h3>
+    <ul class="checklist">
+      <li>
+        <strong>新規パートナーへの営業メールを、ブランドのトーンに沿って書いてもらう</strong>
+        <small>claude-marketing</small>
+      </li>
+      <li>
+        <strong>広告運用のCSVを読み込ませて、CVRとCPAの推移をダッシュボード化する</strong>
+        <small>claude-data</small>
+      </li>
+      <li>
+        <strong>リスト交換管理サイトを、全体設計から実装まで一気に作ってもらう</strong>
+        <small>claude-fullstack</small>
+      </li>
+      <li>
+        <strong>受講者向けのUIを試作して、ブラウザで動作確認まで自動で進める</strong>
+        <small>claude-frontend</small>
+      </li>
+      <li>
+        <strong>公開前のコードに脆弱性がないか、別の視点でレビューしてもらう</strong>
+        <small>claude-security</small>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- セクション2: はじめる前に -->
+<section id="prepare">
+  <div class="container">
+    <div class="section-num">02  /  事前確認</div>
+    <h2 class="section-title">はじめる前に、3つだけ確認しましょう</h2>
+    <p class="section-lead">
+      セットアップを始める前に、あなたのPCに必要なものが揃っているか確認します。すべて揃っていれば、迷わず本編に進めます。
+    </p>
+
+    <h3 style="font-size: 20px; margin-bottom: 16px; color: var(--ink);">必要なもの</h3>
+    <table class="info-table">
+      <thead>
+        <tr>
+          <th style="width: 30%;">項目</th>
+          <th style="width: 35%;">確認のしかた</th>
+          <th>準備できていない場合</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong style="color: var(--ink);">Windows 11</strong></td>
+          <td>スタートメニュー → 設定 → システム → バージョン情報</td>
+          <td>Windows 10 でも動きますが、推奨は11</td>
+        </tr>
+        <tr>
+          <td><strong style="color: var(--ink);">Claude Code 本体</strong></td>
+          <td>PowerShellで <code>claude --version</code></td>
+          <td>導入されていなければ、まず別途インストールが必要</td>
+        </tr>
+        <tr>
+          <td><strong style="color: var(--ink);">Git</strong></td>
+          <td>PowerShellで <code>git --version</code></td>
+          <td>git-scm.com からインストール</td>
+        </tr>
+        <tr>
+          <td><strong style="color: var(--ink);">Claudeの有料プラン</strong></td>
+          <td>Pro / Max / Team / Enterprise のいずれかに加入済み</td>
+          <td>無料プランでは Claude Code は使えません</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="notice">
+      <span class="notice-label">確認のコツ</span>
+      <p style="margin-bottom: 0;">
+        <code>claude --version</code> や <code>git --version</code> を打って「<strong>そんなコマンドはありません</strong>」のように赤い字で出る場合は、まだそのソフトが入っていません。先にインストールから済ませてください。
+      </p>
+    </div>
+
+    <h3 style="font-size: 20px; margin: 48px 0 16px; color: var(--ink);">必要なもの（任意）</h3>
+    <p style="margin-bottom: 0;">
+      Cursor（VSCode系のエディタ）を使っている場合は、Cursorの中のターミナルから作業すると便利ですが、必須ではありません。普通のPowerShellでも進められます。
+    </p>
+  </div>
+</section>
+
+<!-- セクション3: セットアップ手順 -->
+<section id="setup">
+  <div class="container">
+    <div class="section-num">03  /  セットアップ手順</div>
+    <h2 class="section-title">5つのステップで、エンジニア5人を迎え入れる</h2>
+    <p class="section-lead">
+      ここからが本編です。一つずつ落ち着いて進めれば、必ず完了できる流れになっています。コードはすべてコピペで動くようになっているので、自分でタイプする必要はありません。
+    </p>
+
+    <!-- 進捗バー -->
+    <div class="progress-summary" id="progressSummary" aria-live="polite">
+      <span class="progress-summary-label">進捗</span>
+      <div class="progress-summary-bar">
+        <div class="progress-summary-fill" id="progressFill"></div>
+      </div>
+      <span class="progress-summary-count"><strong id="progressDone">0</strong> / <span id="progressTotal">5</span> ステップ完了</span>
+      <button type="button" class="progress-summary-reset" id="progressReset" title="進捗をリセット">リセット</button>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step" data-step-index="1">
+      <div class="step-number">01<small>STEP</small></div>
+      <span class="step-done-badge">完了</span>
+      <h3 class="step-title">まず、このキットを自分のPCに持ってくる</h3>
+      <div class="step-body">
+        <p>PowerShellを開きます。スタートメニューに「PowerShell」と打って起動してください。</p>
+        <p>開いたら、以下のコマンドを2行コピペして実行します。これでGitHubからキット一式を自分のPCに取得します。</p>
+
+        <div class="code-block" data-label="PowerShell">
+<code>git clone https://github.com/ykawaguchi-eng/claude-team-setup.git
+cd claude-team-setup</code>
+        </div>
+
+        <div class="expected">
+          <span class="expected-label">期待される表示</span>
+          画面が <code>PS C:\Users\(あなたの名前)\claude-team-setup&gt;</code> のように変わっていれば成功です。これは「いま、claude-team-setup というフォルダの中にいるよ」という意味です。
+        </div>
+
+        <div class="notice">
+          <span class="notice-label">うまくいかなかったら</span>
+          <code>git</code> が認識されない場合、Gitがまだインストールされていません。<a href="https://git-scm.com" style="color: var(--accent);">git-scm.com</a> からダウンロードしてインストールしてから、もう一度試してください。
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step" data-step-index="2">
+      <div class="step-number">02<small>STEP</small></div>
+      <span class="step-done-badge">完了</span>
+      <h3 class="step-title">セットアップスクリプトを実行する</h3>
+      <div class="step-body">
+        <p>続けて、以下のコマンドを実行します。これがメインのセットアップです。5人のエンジニアの「住所」と「呼び出しコマンド」を、あなたのPowerShellに登録します。</p>
+
+        <div class="code-block" data-label="PowerShell">
+<code>.\setup.ps1</code>
+        </div>
+
+        <p>実行すると、画面にカラフルな進捗が流れていきます。最後に <strong>「セットアップ完了 → 次にやること」</strong> という案内が表示されれば成功です。</p>
+
+        <div class="expected">
+          <span class="expected-label">期待される表示</span>
+          <p style="margin-bottom: 6px;">緑色で <code>[OK]</code> という印が、合計5〜6回出てくるはずです。それぞれ次のような意味です。</p>
+          <p style="margin-bottom: 0;">
+            ・「実行ポリシーを変更しました」<br>
+            ・「5人のエンジニア定義を読み込みました」<br>
+            ・「<code>.claude-frontend</code> を作成しました」（×5回、エンジニアごとに）<br>
+            ・「5個の関数定義を追記しました」
+          </p>
+        </div>
+
+        <div class="notice">
+          <span class="notice-label">エラーが出たら</span>
+          「このシステムではスクリプトの実行が無効になっているため」と表示される場合、PowerShellの実行ポリシーがロックされています。以下のコマンドを1回だけ実行すれば解除できます。
+          <div class="code-block" data-label="PowerShell" style="margin-top: 12px;">
+<code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code>
+          </div>
+          確認メッセージが出たら <strong>Y</strong> を押してください。その後、もう一度 <code>.\setup.ps1</code> を試します。
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step" data-step-index="3">
+      <div class="step-number">03<small>STEP</small></div>
+      <span class="step-done-badge">完了</span>
+      <h3 class="step-title">PowerShellを一度閉じて、開き直す</h3>
+      <div class="step-body">
+        <p>新しく登録した「呼び出しコマンド」をPowerShellに認識させるため、<strong>一度ウィンドウを閉じて、もう一度開き直してください</strong>。</p>
+        <p>これは、ソフトを更新した後に再起動する、というのと同じイメージです。設定ファイルをもう一度読み直してもらうための儀式です。</p>
+
+        <p>新しいPowerShellで、試しに以下のコマンドを打ってみてください。</p>
+
+        <div class="code-block" data-label="PowerShell">
+<code>Get-Command claude-frontend</code>
+        </div>
+
+        <div class="expected">
+          <span class="expected-label">期待される表示</span>
+          以下のような表が出れば成功です。「<code>claude-frontend</code> という名前のコマンドが、Function（関数）として登録されている」という意味です。
+          <div class="code-block" data-label="出力例" style="margin-top: 12px;">
+<code>CommandType     Name              Version    Source
+-----------     ----              -------    ------
+Function        claude-frontend</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step" data-step-index="4">
+      <div class="step-number">04<small>STEP</small></div>
+      <span class="step-done-badge">完了</span>
+      <h3 class="step-title">各エンジニアにログインして、プラグインを入れる</h3>
+      <div class="step-body">
+        <p>
+          ここからは「各エンジニアの初日出社」の手続きです。5人それぞれを順番に起動して、Claudeアカウントへのログインと、専門の道具（プラグイン）のインストールをしていきます。
+        </p>
+        <p>
+          <strong>1人あたり所要時間は5〜8分ほど</strong>。お茶でも飲みながら、のんびり進めましょう。順番は気にしなくてOKです。
+        </p>
+
+        <h4 style="font-size: 18px; margin: 32px 0 12px; color: var(--ink); font-family: var(--serif);">claude-frontend の場合（例）</h4>
+        <p>PowerShellで以下を実行します。</p>
+
+        <div class="code-block" data-label="PowerShell">
+<code>claude-frontend</code>
+        </div>
+
+        <p>初回起動なので、Claudeアカウントへのログインが求められます。画面の案内通りに進めてください。</p>
+        <p>その後、Claude Codeの画面（プロンプト画面）が出たら、以下を1つずつ打ち込んでEnterします。</p>
+
+        <div class="code-block" data-label="Claude Code 内">
+<code>/plugin install frontend-design@claude-plugins-official
+/plugin install context7@claude-plugins-official
+/plugin install playwright@claude-plugins-official
+/plugin install vercel@claude-plugins-official
+/plugin install chrome-devtools@claude-plugins-official</code>
+        </div>
+
+        <p>選択肢が出たら、<strong>「Install for you (user scope)」</strong> が選ばれた状態でEnterを押します。これで自分用にインストールされます。</p>
+
+        <p style="margin-top: 24px;">5つすべて入れ終わったら、確認のためこれを打ちます。</p>
+
+        <div class="code-block" data-label="Claude Code 内">
+<code>/plugin</code>
+        </div>
+
+        <div class="expected">
+          <span class="expected-label">期待される表示</span>
+          「Installed」タブに5つのプラグインが並んでいれば、このエンジニアの準備は完了です。Esc キーで戻り、<code>/exit</code> で終了します。
+        </div>
+
+        <h4 style="font-size: 18px; margin: 40px 0 12px; color: var(--ink); font-family: var(--serif);">他の4人のエンジニア</h4>
+        <p>同じ要領で、残りの4人も準備します。それぞれのインストールコマンド一覧は以下の通りです。</p>
+
+        <div class="card-soft card">
+          <h5 style="font-family: var(--mono); color: var(--accent-dark); font-size: 16px; margin-bottom: 8px;">claude-fullstack</h5>
+          <div class="code-block" data-label="Claude Code 内">
+<code>/plugin install superpowers@claude-plugins-official
+/plugin install claude-code-setup@claude-plugins-official
+/plugin install context7@claude-plugins-official
+/plugin install github@claude-plugins-official
+/plugin install supabase@claude-plugins-official
+/plugin install frontend-design@claude-plugins-official</code>
+          </div>
+        </div>
+
+        <div class="card-soft card">
+          <h5 style="font-family: var(--mono); color: var(--accent-dark); font-size: 16px; margin-bottom: 8px;">claude-security</h5>
+          <div class="code-block" data-label="Claude Code 内">
+<code>/plugin install code-review@claude-plugins-official
+/plugin install security-guidance@claude-plugins-official
+/plugin install context7@claude-plugins-official
+/plugin install github@claude-plugins-official</code>
+          </div>
+        </div>
+
+        <div class="card-soft card">
+          <h5 style="font-family: var(--mono); color: var(--accent-dark); font-size: 16px; margin-bottom: 8px;">claude-marketing <span style="font-family: var(--sans); font-size: 12px; color: var(--ink-muted); letter-spacing: 0.1em;">（マーケットプレイス追加が必要）</span></h5>
+          <p style="font-size: 14px; color: var(--ink-soft); margin-bottom: 12px;">最初に1行、マーケットプレイス（プラグインの置き場所）を追加してから、プラグインを入れます。</p>
+          <div class="code-block" data-label="Claude Code 内">
+<code>/plugin marketplace add anthropics/knowledge-work-plugins
+/plugin install brand-voice@knowledge-work-plugins
+/plugin install marketing@knowledge-work-plugins
+/plugin install sales@knowledge-work-plugins
+/plugin install productivity@knowledge-work-plugins</code>
+          </div>
+        </div>
+
+        <div class="card-soft card">
+          <h5 style="font-family: var(--mono); color: var(--accent-dark); font-size: 16px; margin-bottom: 8px;">claude-data <span style="font-family: var(--sans); font-size: 12px; color: var(--ink-muted); letter-spacing: 0.1em;">（マーケットプレイス追加が必要）</span></h5>
+          <div class="code-block" data-label="Claude Code 内">
+<code>/plugin marketplace add anthropics/knowledge-work-plugins
+/plugin install data@knowledge-work-plugins</code>
+          </div>
+        </div>
+
+        <div class="notice">
+          <span class="notice-label">なぜ marketing と data だけ追加コマンドが必要？</span>
+          <p style="margin-bottom: 0;">
+            この2人が使うプラグインは、Claude Code 標準のマーケットプレイスとは違う「<code>knowledge-work-plugins</code>」という別の置き場所にあります。なので、最初にその場所を登録する必要があります。一度登録すれば、そのエンジニア内では二度と必要ありません。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step" data-step-index="5">
+      <div class="step-number">05<small>STEP</small></div>
+      <span class="step-done-badge">完了</span>
+      <h3 class="step-title">完成。5人を呼び出せるか試してみる</h3>
+      <div class="step-body">
+        <p>これで全部完了です。今、あなたのPCには5人の専門エンジニアが控えています。</p>
+        <p>新しいPowerShellで、試しにどれかを呼び出してみましょう。</p>
+
+        <div class="code-block" data-label="PowerShell">
+<code>claude-marketing</code>
+        </div>
+
+        <p>マーケティング担当のClaudeが立ち上がります。何か頼んでみてください。</p>
+
+        <div class="code-block" data-label="Claude Code 内">
+<code>新規パートナーへの初回コンタクトメールを書きたい。
+相手はマーケティング分野の専門家で、
+オンライン講座の講師として迎えたい。
+ブランドのトーンを意識して、丁寧かつ熱意の伝わる文面で。</code>
+        </div>
+
+        <p>このような指示を出すと、claude-marketing が <code>sales</code> プラグインと <code>brand-voice</code> プラグインを駆使して、丁寧な営業メールを作ってくれます。</p>
+
+        <div class="expected">
+          <span class="expected-label">完了の合図</span>
+          メールの下書きが返ってきたら、セットアップ完全成功です。お疲れさまでした。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- セクション4: エンジニア紹介 -->
+<section id="team">
+  <div class="container">
+    <div class="section-num">04  /  あなたの新しい仲間</div>
+    <h2 class="section-title">5人のエンジニアを紹介します</h2>
+    <p class="section-lead">
+      ここからは、それぞれのエンジニアが「何が得意で、どんなときに呼べばいいか」を紹介します。実際に使うときに思い出せるよう、各人の<em>個性</em>を意識して書いています。
+    </p>
+
+    <div class="engineer-grid">
+
+      <div class="engineer-card">
+        <div class="engineer-head">
+          <span class="engineer-name">claude-frontend</span>
+          <span class="engineer-role">画面職人</span>
+          <span class="engineer-tag">UI / デザイン / 動作確認</span>
+        </div>
+        <p class="engineer-personality">
+          見た目とユーザー体験にこだわるエンジニア。ありがちな「いかにもAIが作りました」のデザインを嫌い、ちゃんと印象に残る画面を作ろうとします。ブラウザの裏側まで覗いて、表示の崩れや動作不良もしっかり拾います。
+        </p>
+        <div class="engineer-section">
+          <div class="engineer-section-title">こんなときに呼ぶ</div>
+          <div class="engineer-section-body">
+            ランディングページを作りたいとき。受講者画面のデザインを整えたいとき。ボタンが反応しないなどの不具合を調べたいとき。
+          </div>
+        </div>
+        <div class="engineer-section">
+          <div class="engineer-section-title">指示の例</div>
+          <div class="engineer-example">講座一覧ページを作って。落ち着いた印象で、スマホでも見やすく。</div>
+        </div>
+      </div>
+
+      <div class="engineer-card">
+        <div class="engineer-head">
+          <span class="engineer-name">claude-fullstack</span>
+          <span class="engineer-role">全体設計者</span>
+          <span class="engineer-tag">設計 / バックエンド / DB</span>
+        </div>
+        <p class="engineer-personality">
+          いきなりコードを書き始めない、慎重派のエンジニア。まず「何を作るか」を整理して、計画書を作ってから動きます。データベース設計、API設計、フロントとの連携まで、システム全体を俯瞰して動かせる、頼れる中核メンバー。
+        </p>
+        <div class="engineer-section">
+          <div class="engineer-section-title">こんなときに呼ぶ</div>
+          <div class="engineer-section-body">
+            新しい社内システムを一から作りたいとき。複雑な業務フローをWeb化したいとき。データの保存方法から考えたいとき。
+          </div>
+        </div>
+        <div class="engineer-section">
+          <div class="engineer-section-title">指示の例</div>
+          <div class="engineer-example">取引先とのリスト交換を管理するサイトを作りたい。要件から一緒に整理して。</div>
+        </div>
+      </div>
+
+      <div class="engineer-card">
+        <div class="engineer-head">
+          <span class="engineer-name">claude-security</span>
+          <span class="engineer-role">用心棒</span>
+          <span class="engineer-tag">レビュー / 脆弱性チェック</span>
+        </div>
+        <p class="engineer-personality">
+          疑り深い性格。他のエンジニアが書いたコードを、まっさらな視点でレビューします。「ここ、危なくない？」と気づくのが仕事。社内システムを公開する前、必ずこの人を通すと安心です。
+        </p>
+        <div class="engineer-section">
+          <div class="engineer-section-title">こんなときに呼ぶ</div>
+          <div class="engineer-section-body">
+            社内システムを公開する前。ログイン機能を作った後。会社の数字や情報を扱うコードを書いた後。
+          </div>
+        </div>
+        <div class="engineer-section">
+          <div class="engineer-section-title">指示の例</div>
+          <div class="engineer-example">このログイン機能のコードを、セキュリティ観点でレビューして。</div>
+        </div>
+      </div>
+
+      <div class="engineer-card">
+        <div class="engineer-head">
+          <span class="engineer-name">claude-marketing</span>
+          <span class="engineer-role">言葉と戦略の人</span>
+          <span class="engineer-tag">営業 / コンテンツ / 戦略</span>
+        </div>
+        <p class="engineer-personality">
+          相手のことを調べてから話を組み立てる、丁寧な営業マンタイプ。会社のブランドトーンを覚えていて、それに沿った文章を書いてくれます。営業メール、提案資料、ブログ記事、SNS投稿、すべて任せられます。
+        </p>
+        <div class="engineer-section">
+          <div class="engineer-section-title">こんなときに呼ぶ</div>
+          <div class="engineer-section-body">
+            新規パートナーへの提案メールを書くとき。受講者向けのブログ記事を書くとき。LPの文章を考えるとき。競合の動向を調べるとき。
+          </div>
+        </div>
+        <div class="engineer-section">
+          <div class="engineer-section-title">指示の例</div>
+          <div class="engineer-example">この企業に「リスト交換」を提案するメールを書いて。先方の事業も調べて踏まえて。</div>
+        </div>
+      </div>
+
+      <div class="engineer-card">
+        <div class="engineer-head">
+          <span class="engineer-name">claude-data</span>
+          <span class="engineer-role">分析家</span>
+          <span class="engineer-tag">数字 / 分析 / レポート</span>
+        </div>
+        <p class="engineer-personality">
+          数字を見て「これは何かがおかしい」と気づくタイプ。スプレッドシートを渡すと、CVRやCPAの推移を整理して、改善ポイントを指摘してくれます。月次レポートの作成も得意。
+        </p>
+        <div class="engineer-section">
+          <div class="engineer-section-title">こんなときに呼ぶ</div>
+          <div class="engineer-section-body">
+            広告運用の成果を分析したいとき。月次レポートを作るとき。データから改善のヒントを見つけたいとき。
+          </div>
+        </div>
+        <div class="engineer-section">
+          <div class="engineer-section-title">指示の例</div>
+          <div class="engineer-example">先月の広告データを読み込んで、商材別にCPAを比較して。悪化している商材があれば原因の仮説も。</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- セクション5: 実例 -->
+<section id="usage">
+  <div class="container">
+    <div class="section-num">05  /  業務での使いかた</div>
+    <h2 class="section-title">実際の業務シーンで、どう使うか</h2>
+    <p class="section-lead">
+      ここからは具体的な業務シーンです。「複数のエンジニアを順番に使う」ことで、一人では難しい仕事も成立させられます。3つのシナリオを紹介します。
+    </p>
+
+    <div class="scenario">
+      <div class="scenario-label">シナリオ A</div>
+      <h3 class="scenario-title">新規コンテンツホルダーへの営業活動</h3>
+      <p class="scenario-context">
+        オンラインスクールの新しい講師候補を見つけて、自社で講座を持ってもらうための提案を行うシーン。相手の事業を理解した上で、丁寧にアプローチしていきます。
+      </p>
+      <div class="scenario-flow">
+        <div class="scenario-step">
+          <div class="scenario-step-num">1</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-marketing</div>
+            <div class="scenario-step-what">
+              <strong>事前リサーチ。</strong> 候補となる講師の事業内容、過去の発信、専門領域を整理してもらいます。「この人はオンライン講座にどんな関心を持ちそうか」の仮説まで含めて。
+            </div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="scenario-step-num">2</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-marketing</div>
+            <div class="scenario-step-what">
+              <strong>初回コンタクトメールの作成。</strong> リサーチ結果を踏まえて、相手の専門領域に沿った提案を組み立てます。ブランドのトーンも反映。
+            </div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="scenario-step-num">3</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-marketing</div>
+            <div class="scenario-step-what">
+              <strong>商談前準備。</strong> 返信があったら、商談の想定問答とこちらが提案すべきポイントを整理してもらいます。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-label">シナリオ B</div>
+      <h3 class="scenario-title">リスト交換管理サイトを社内向けに作る</h3>
+      <p class="scenario-context">
+        他社とのリスト交換業務を記録・管理するためのWebサイトを、社内専用で構築するシーン。設計から実装、レビューまで複数のエンジニアが連携します。
+      </p>
+      <div class="scenario-flow">
+        <div class="scenario-step">
+          <div class="scenario-step-num">1</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-fullstack</div>
+            <div class="scenario-step-what">
+              <strong>要件整理と設計。</strong> Superpowersのブレインストーミング機能で、何を記録するか、誰がどう使うかを一緒に詰めます。データベース設計まで含めて計画書を作ってもらう。
+            </div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="scenario-step-num">2</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-fullstack</div>
+            <div class="scenario-step-what">
+              <strong>バックエンド・データベースの実装。</strong> Supabaseでデータベースを作り、ログイン機能とデータ管理APIを実装します。
+            </div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="scenario-step-num">3</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-frontend</div>
+            <div class="scenario-step-what">
+              <strong>画面実装。</strong> 業務スタッフが使いやすい一覧画面・登録画面・ダッシュボードを作ります。スマホ対応も。
+            </div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="scenario-step-num">4</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-security</div>
+            <div class="scenario-step-what">
+              <strong>公開前のセキュリティレビュー。</strong> ログイン機能、データの扱い、SQLの安全性などを別視点でチェック。指摘事項があればfullstackに戻して修正。
+            </div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="scenario-step-num">5</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-fullstack</div>
+            <div class="scenario-step-what">
+              <strong>公開。</strong> Vercelなどへのデプロイ設定をして、社内に公開します。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-label">シナリオ C</div>
+      <h3 class="scenario-title">広告運用の月次レポートと改善提案</h3>
+      <p class="scenario-context">
+        各商材の広告運用データから、CVRとCPAの推移を整理し、改善案を出すシーン。データ分析とマーケ施策の連携が肝になります。
+      </p>
+      <div class="scenario-flow">
+        <div class="scenario-step">
+          <div class="scenario-step-num">1</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-data</div>
+            <div class="scenario-step-what">
+              <strong>データ集計とダッシュボード化。</strong> スプレッドシートをCSVにエクスポートして読み込ませ、商材別のCVR・CPA推移を可視化。
+            </div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="scenario-step-num">2</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-data</div>
+            <div class="scenario-step-what">
+              <strong>異常検知と原因仮説。</strong> 数字が悪化している商材を特定し、考えられる原因を3つほど挙げてもらう。
+            </div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="scenario-step-num">3</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-marketing</div>
+            <div class="scenario-step-what">
+              <strong>改善案の作成。</strong> claude-dataの仮説を渡して、具体的なクリエイティブ案・LP修正案をブランドトーンに沿って作成。
+            </div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="scenario-step-num">4</div>
+          <div class="scenario-step-body">
+            <div class="scenario-step-who">claude-data</div>
+            <div class="scenario-step-what">
+              <strong>月次レポート作成。</strong> 上司向けの月次レポートを、前月比較・ハイライト・改善提案の3部構成で生成。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- セクション6: トラブル -->
+<section id="troubleshooting">
+  <div class="container">
+    <div class="section-num">06  /  困ったときは</div>
+    <h2 class="section-title">よくあるつまずきポイント</h2>
+    <p class="section-lead">
+      セットアップ中・利用中によく出てくる問題と、その解決方法をまとめました。問題が起きても落ち着いて対処できるよう、症状ベースで整理しています。
+    </p>
+
+    <div class="card">
+      <div class="faq-item">
+        <div class="faq-q">setup.ps1 を実行したら「スクリプトの実行が無効になっているため」と出た</div>
+        <div class="faq-a">
+          <p>PowerShellの実行ポリシーがロックされている状態です。以下を1回だけ実行すれば解除されます。</p>
+          <div class="code-block" data-label="PowerShell">
+<code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code>
+          </div>
+          <p>確認メッセージが出たら <strong>Y</strong> を押し、その後 setup.ps1 をもう一度実行してください。</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">PowerShellを開き直しても <code>claude-frontend</code> などのコマンドが認識されない</div>
+        <div class="faq-a">
+          <p>まず、設定がちゃんと書き込まれているか確認します。</p>
+          <div class="code-block" data-label="PowerShell">
+<code>Get-Content $PROFILE | Select-String 'claude-team-setup'</code>
+          </div>
+          <p>「BEGIN」「END」の行が表示されれば、設定は入っています。それでも認識されない場合は、以下を実行して設定を読み直してください。</p>
+          <div class="code-block" data-label="PowerShell">
+<code>. $PROFILE</code>
+          </div>
+          <p>（先頭はドットと半角スペース）</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q"><code>/plugin marketplace add</code> で「マーケットプレイスが見つかりません」と出る</div>
+        <div class="faq-a">
+          <p>コマンドのスペルが正しいか、もう一度確認してください。よくあるタイポは「<code>knowledge-work-plugins</code>」を「<code>knowledge-work-plugin</code>」（最後のsが抜ける）と打ってしまうケースです。</p>
+          <p>正しくは以下です：</p>
+          <div class="code-block" data-label="Claude Code 内">
+<code>/plugin marketplace add anthropics/knowledge-work-plugins</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">毎回ログインを求められる？</div>
+        <div class="faq-a">
+          <p>初回だけです。各エンジニア（claude-frontend、claude-marketing など）はそれぞれ別の住所を持っているので、エンジニア5人それぞれで1回ずつログインが必要です。一度ログインすれば、そのエンジニア内では認証情報が保存されます。</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">エンジニアが多すぎて、どれを使えばいいか迷う</div>
+        <div class="faq-a">
+          <p>迷ったときは、判断基準はシンプルです。「<strong>このタスクは何の仕事か？</strong>」を考えてください。</p>
+          <p>画面のことなら frontend、システム全体のことなら fullstack、文章を書きたいなら marketing、数字を見たいなら data、コードのチェックなら security。それぞれの専門分野に当てはまるものを選べばOKです。</p>
+          <p>どうしても迷うときは、普通の <code>claude</code>（万能型）を起動すれば対応してくれます。</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">途中で構成を変えたい・エンジニアを追加したい</div>
+        <div class="faq-a">
+          <p>engineers.json を編集すれば、エンジニアの追加・削除・プラグイン構成の変更ができます。編集後にもう一度 <code>setup.ps1</code> を実行してください。</p>
+          <p>ただし、setup.ps1 は「既にあるものはスキップ」する作りなので、エンジニアを削除したい場合は <code>~/.claude-XXX</code> ディレクトリと、PowerShellプロファイルの関数定義を手動で消す必要があります。詳しくはリポジトリのREADMEを参照してください。</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">プラグインを入れすぎると重くなると聞いたけど</div>
+        <div class="faq-a">
+          <p>このキットの構成（1人あたり4〜6個）なら全く問題ありません。むしろ「<strong>役割ごとに分けて、各エンジニアは身軽に保つ</strong>」というのが、このキット全体の思想です。</p>
+          <p>もし将来、特定のエンジニアにプラグインを追加していって重くなってきたら、不要なものを <code>/plugin uninstall</code> で削除してください。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- セクション7: 次のステップ -->
+<section id="next">
+  <div class="container">
+    <div class="section-num">07  /  ここから先</div>
+    <h2 class="section-title">慣れてきたら、こんな使い方も</h2>
+    <p class="section-lead">
+      セットアップが終わって、基本的な使い方に慣れてきたら、応用編に進めます。すぐにやる必要はないですが、頭の片隅に置いておくと、いつか役立ちます。
+    </p>
+
+    <div class="next-grid">
+
+      <div class="next-card">
+        <div class="next-card-label">応用 / 01</div>
+        <h4 class="next-card-title">複数のエンジニアを同時に動かす</h4>
+        <p class="next-card-body">
+          PowerShellのタブを複数開けば、claude-fullstack と claude-frontend を同時稼働させて並列で作業を進められます。ただしClaudeアカウントの使用量は2倍速で減るので、計画的に。
+        </p>
+      </div>
+
+      <div class="next-card">
+        <div class="next-card-label">応用 / 02</div>
+        <h4 class="next-card-title">プロジェクト固有の設定を追加する</h4>
+        <p class="next-card-body">
+          特定のプロジェクトフォルダに <code>.claude/settings.json</code> を置けば、そのプロジェクト用のプラグイン構成を上書きできます。社内システムごとに最適化したい時に便利です。
+        </p>
+      </div>
+
+      <div class="next-card">
+        <div class="next-card-label">応用 / 03</div>
+        <h4 class="next-card-title">自社用にプラグインをカスタマイズ</h4>
+        <p class="next-card-body">
+          会社のブランドトーン、過去の商品情報、業界用語などをカスタムスキルとして登録できます。Claudeがどんどん自社の特性を理解した状態になっていきます。
+        </p>
+      </div>
+
+      <div class="next-card">
+        <div class="next-card-label">応用 / 04</div>
+        <h4 class="next-card-title">モードを切り替えて作業速度を上げる</h4>
+        <p class="next-card-body">
+          <code>/permissions</code> でモードを変更できます。慣れてきたら <code>acceptEdits</code> モードにすると、毎回の確認が減って作業効率が上がります。慎重に進めたい時は default のままで。
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 締めくくり -->
+<footer class="closing">
+  <div class="container">
+    <div class="closing-mark">FIN.</div>
+    <h2 class="closing-title">
+      準備は整いました。<br>あとは、使ってみるだけです。
+    </h2>
+    <p class="closing-body">
+      最初は5人もいて戸惑うかもしれませんが、業務で何度か使ううちに、自然と「あ、これはマーケのClaudeに頼もう」「これは設計から考えたいから fullstackだな」と判断できるようになっていきます。<br><br>
+      困ったときはこのガイドに戻ってきてください。何度読み返しても、迷子にならないように作ってあります。
+    </p>
+    <div class="closing-meta">
+      Claude Team Setup — Internal Setup Guide v 1.0<br>
+      For online school operations team
+    </div>
+  </div>
+</footer>
+
+<!-- 完了オーバーレイ -->
+<div class="completion-overlay" id="completionOverlay" role="dialog" aria-modal="true" aria-labelledby="completionTitle" aria-hidden="true">
+  <div class="completion-card">
+    <div class="completion-mark">━━ ALL DONE ━━</div>
+    <h2 class="completion-title" id="completionTitle">お疲れさまでした。<br>5人のエンジニアが揃いました。</h2>
+    <p class="completion-body">
+      これで、用途に合わせて専門家を呼び分けられる環境が整いました。<br>
+      まずは <span class="inline-code">claude-marketing</span> に営業メールでも頼んでみましょう。
+    </p>
+    <button type="button" class="completion-close" id="completionClose">ガイドに戻る</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'claude-team-setup-progress-v1';
+  const SHOWN_KEY   = 'claude-team-setup-overlay-shown-v1';
+
+  /* -------- 進捗の読み書き -------- */
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+  function saveProgress(progress) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }
+    catch (e) { /* localStorage不可 */ }
+  }
+  function getShown() {
+    try { return localStorage.getItem(SHOWN_KEY) === '1'; }
+    catch (e) { return false; }
+  }
+  function setShown(v) {
+    try { localStorage.setItem(SHOWN_KEY, v ? '1' : '0'); }
+    catch (e) {}
+  }
+
+  /* -------- コードブロックにコピーボタンを追加 -------- */
+  function setupCopyButtons() {
+    const blocks = document.querySelectorAll('.code-block');
+    blocks.forEach(function(block) {
+      const codeEl = block.querySelector('code');
+      if (!codeEl) return;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.textContent = 'コピー';
+      btn.setAttribute('aria-label', 'コードをコピー');
+
+      btn.addEventListener('click', function() {
+        const text = codeEl.innerText;
+        const onSuccess = function() {
+          btn.textContent = 'コピーしました';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = 'コピー';
+            btn.classList.remove('copied');
+          }, 1800);
+        };
+        const onFail = function() {
+          btn.textContent = 'コピー失敗';
+          setTimeout(function() { btn.textContent = 'コピー'; }, 1800);
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(onSuccess, function() {
+            fallbackCopy(text) ? onSuccess() : onFail();
+          });
+        } else {
+          fallbackCopy(text) ? onSuccess() : onFail();
+        }
+      });
+
+      block.appendChild(btn);
+    });
+  }
+
+  function fallbackCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* -------- STEP 完了チェック -------- */
+  const steps = Array.prototype.slice.call(document.querySelectorAll('.step[data-step-index]'));
+  const progressFill  = document.getElementById('progressFill');
+  const progressDone  = document.getElementById('progressDone');
+  const progressTotal = document.getElementById('progressTotal');
+  const progressReset = document.getElementById('progressReset');
+  const overlay       = document.getElementById('completionOverlay');
+  const overlayClose  = document.getElementById('completionClose');
+
+  function applyProgressUI(progress) {
+    let done = 0;
+    steps.forEach(function(step) {
+      const idx = step.getAttribute('data-step-index');
+      const checkbox = step.querySelector('.step-check input');
+      const isDone = !!progress[idx];
+      if (checkbox) checkbox.checked = isDone;
+      step.classList.toggle('completed', isDone);
+      if (isDone) done++;
+    });
+    if (progressTotal) progressTotal.textContent = String(steps.length);
+    if (progressDone)  progressDone.textContent  = String(done);
+    if (progressFill)  progressFill.style.width  = steps.length ? (done / steps.length * 100) + '%' : '0%';
+    return done;
+  }
+
+  function injectStepCheckUI() {
+    steps.forEach(function(step) {
+      const body = step.querySelector('.step-body');
+      if (!body) return;
+
+      const idx = step.getAttribute('data-step-index');
+      const label = document.createElement('label');
+      label.className = 'step-check';
+
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.setAttribute('aria-label', 'STEP ' + idx + ' を完了にする');
+
+      const text = document.createElement('span');
+      text.className = 'step-check-label';
+      text.innerHTML = 'このステップを完了にする<small>進捗はこのブラウザに保存されます</small>';
+
+      label.appendChild(input);
+      label.appendChild(text);
+      body.appendChild(label);
+
+      input.addEventListener('change', function() {
+        const progress = loadProgress();
+        if (input.checked) {
+          progress[idx] = true;
+        } else {
+          delete progress[idx];
+        }
+        saveProgress(progress);
+        const done = applyProgressUI(progress);
+        if (done === steps.length) {
+          if (!getShown()) {
+            showOverlay();
+            setShown(true);
+          }
+        } else {
+          /* 未完了になったら次回完了時に再表示できるようリセット */
+          setShown(false);
+        }
+      });
+    });
+  }
+
+  /* -------- リセット -------- */
+  if (progressReset) {
+    progressReset.addEventListener('click', function() {
+      if (!confirm('完了状態をすべてリセットしますか？')) return;
+      saveProgress({});
+      setShown(false);
+      applyProgressUI({});
+    });
+  }
+
+  /* -------- オーバーレイ -------- */
+  function showOverlay() {
+    if (!overlay) return;
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function hideOverlay() {
+    if (!overlay) return;
+    overlay.classList.remove('show');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  if (overlayClose) overlayClose.addEventListener('click', hideOverlay);
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) hideOverlay();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && overlay.classList.contains('show')) hideOverlay();
+    });
+  }
+
+  /* -------- 初期化 -------- */
+  document.addEventListener('DOMContentLoaded', function() {
+    setupCopyButtons();
+    injectStepCheckUI();
+    applyProgressUI(loadProgress());
+  });
+})();
+</script>
+
+</body>
+</html>
