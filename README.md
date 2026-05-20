@@ -41,7 +41,7 @@
 ### 【STEP 1】このリポジトリを取得
 
 ```powershell
-git clone https://github.com/y-kawaguchi/claude-team-setup.git
+git clone https://github.com/ykawaguchi-eng/claude-team-setup.git
 cd claude-team-setup
 ```
 
